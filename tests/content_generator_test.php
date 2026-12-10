@@ -20,21 +20,26 @@
  * @package     local_securitytxt
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \local_securitytxt\content_generator
  */
 
 namespace local_securitytxt;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
+// phpcs:disable moodle.Commenting.ValidTags.Invalid -- PHPMD suppression tag, Moodle has no other way to express it.
+#[CoversClass(content_generator::class)]
 /**
  * Tests for {@see content_generator}, covering test scenarios 4.1, 4.1b and the precondition of 4.2.
  *
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @covers \local_securitytxt\content_generator
- *
- * Coverage target stays a doc-comment annotation rather than a #[CoversClass] attribute: attributes
- * need PHPUnit 10+, while this plugin's supported floor (Moodle 4.5 LTS) still ships PHPUnit 9.
  */
 final class content_generator_test extends \advanced_testcase {
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
+
     /**
      * Test scenario 4.1 — a fully configured site produces the fields in RFC 9116 order.
      */

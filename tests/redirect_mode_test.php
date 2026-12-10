@@ -20,10 +20,18 @@
  * @package     local_securitytxt
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \local_securitytxt\content_generator
+ * @covers \local_securitytxt\admin_setting_mode
+ * @covers \local_securitytxt\admin_setting_redirecturl
+ * @covers \local_securitytxt\admin_setting_contact
+ * @covers \local_securitytxt\admin_setting_expires
+ * @covers \local_securitytxt\task\check_expiry
  */
 
 namespace local_securitytxt;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use local_securitytxt\task\check_expiry;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,22 +39,30 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->libdir . '/adminlib.php');
 
+// phpcs:disable moodle.Commenting.ValidTags.Invalid -- PHPMD suppression tag, Moodle has no other way to express it.
+#[CoversClass(content_generator::class)]
+#[CoversClass(admin_setting_mode::class)]
+#[CoversClass(admin_setting_redirecturl::class)]
+#[CoversClass(admin_setting_contact::class)]
+#[CoversClass(admin_setting_expires::class)]
+#[CoversClass(check_expiry::class)]
 /**
  * Tests for the mode choice and the redirect, covering test scenarios 8.1 to 8.7.
  *
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @SuppressWarnings(PHPMD.TooManyMethods)
  * @covers \local_securitytxt\content_generator
  * @covers \local_securitytxt\admin_setting_mode
  * @covers \local_securitytxt\admin_setting_redirecturl
  * @covers \local_securitytxt\admin_setting_contact
  * @covers \local_securitytxt\admin_setting_expires
  * @covers \local_securitytxt\task\check_expiry
- *
- * Coverage targets stay doc-comment annotations rather than #[CoversClass] attributes: attributes
- * need PHPUnit 10+, while this plugin's supported floor (Moodle 4.5 LTS) still ships PHPUnit 9.
  */
 final class redirect_mode_test extends \advanced_testcase {
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
+
     /** @var string An address an organisation could really publish its security.txt on. */
     private const EXTERNAL_URL = 'https://www.example.org/.well-known/security.txt';
 
@@ -140,6 +156,7 @@ final class redirect_mode_test extends \advanced_testcase {
      * @return \admin_settingpage
      */
     private function settings_page(): \admin_settingpage {
+        $this->setAdminUser();
         // The second argument builds the full tree; without it settings.php's fulltree block is skipped.
         return \admin_get_root(true, true)->locate('local_securitytxt');
     }
@@ -249,6 +266,7 @@ final class redirect_mode_test extends \advanced_testcase {
      * @dataProvider invalid_url_provider
      * @param string $url The submitted value.
      */
+    #[DataProvider('invalid_url_provider')]
     public function test_scenario_8_4_non_https_url_is_refused(string $url): void {
         $this->resetAfterTest();
         set_config('mode', content_generator::MODE_REDIRECT, 'local_securitytxt');
@@ -373,6 +391,7 @@ final class redirect_mode_test extends \advanced_testcase {
      * @param string $url The submitted address, a placeholder for this site's own one.
      * @param string $urlerror The language string the address field must show.
      */
+    #[DataProvider('refused_switch_provider')]
     public function test_scenario_8_4_refused_switch_keeps_fields_mode(string $url, string $urlerror): void {
         global $CFG;
         $this->resetAfterTest();
@@ -460,7 +479,7 @@ final class redirect_mode_test extends \advanced_testcase {
     public function test_scenario_8_6_expiry_task_is_silent_in_redirect_mode(): void {
         $this->resetAfterTest();
         set_config('mode', content_generator::MODE_REDIRECT, 'local_securitytxt');
-        set_config('expires', date('Y-m-d', strtotime('-5 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('-5 days')), 'local_securitytxt');
 
         $sink = $this->redirectMessages();
         (new check_expiry())->execute();

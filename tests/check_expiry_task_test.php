@@ -20,21 +20,21 @@
  * @package     local_securitytxt
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \local_securitytxt\task\check_expiry
  */
 
 namespace local_securitytxt;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use local_securitytxt\task\check_expiry;
 
+#[CoversClass(check_expiry::class)]
 /**
  * Tests for {@see check_expiry}, covering test scenarios 5.1, 5.2, 5.3 and 5.5.
  *
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \local_securitytxt\task\check_expiry
- *
- * Coverage target stays a doc-comment annotation rather than a #[CoversClass] attribute: attributes
- * need PHPUnit 10+, while this plugin's supported floor (Moodle 4.5 LTS) still ships PHPUnit 9.
  */
 final class check_expiry_task_test extends \advanced_testcase {
     /**
@@ -56,7 +56,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_1_warns_when_expiry_comes_into_range(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
 
         $messages = $this->run_task();
 
@@ -71,7 +71,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_2_warns_when_expiry_has_passed(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('-2 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('-2 days')), 'local_securitytxt');
 
         $messages = $this->run_task();
 
@@ -85,7 +85,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_3_no_duplicate_warning_on_repeat_run(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
 
         $this->assertCount(1, $this->run_task());
         $this->assertCount(0, $this->run_task());
@@ -96,7 +96,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_3_no_duplicate_expired_warning(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('-2 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('-2 days')), 'local_securitytxt');
 
         $this->assertCount(1, $this->run_task());
         $this->assertCount(0, $this->run_task());
@@ -107,13 +107,13 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_4_warns_again_after_flags_are_reset(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
         $this->assertCount(1, $this->run_task());
 
         // What admin_setting_expires::write_setting() does when a new date is saved.
         set_config('notified_expiring', 0, 'local_securitytxt');
         set_config('notified_expired', 0, 'local_securitytxt');
-        set_config('expires', date('Y-m-d', strtotime('+20 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+20 days')), 'local_securitytxt');
 
         $this->assertCount(1, $this->run_task());
     }
@@ -123,7 +123,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_scenario_5_5_silent_outside_warning_window(): void {
         $this->resetAfterTest();
-        set_config('expires', date('Y-m-d', strtotime('+1 year')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+1 year')), 'local_securitytxt');
 
         $this->assertCount(0, $this->run_task());
         $this->assertFalse(get_config('local_securitytxt', 'notified_expiring'));
@@ -152,7 +152,7 @@ final class check_expiry_task_test extends \advanced_testcase {
         $DB->set_field('user', 'deleted', 1, ['id' => $deleted->id]);
 
         $CFG->siteadmins = implode(',', [$active->id, $suspended->id, $deleted->id]);
-        set_config('expires', date('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
 
         $messages = $this->run_task();
 
@@ -166,7 +166,7 @@ final class check_expiry_task_test extends \advanced_testcase {
      */
     public function test_warning_states_deadline_days_and_where_to_fix_it(): void {
         $this->resetAfterTest();
-        $expires = date('Y-m-d', strtotime('+10 days'));
+        $expires = gmdate('Y-m-d', strtotime('+10 days'));
         set_config('expires', $expires, 'local_securitytxt');
 
         $messages = $this->run_task();

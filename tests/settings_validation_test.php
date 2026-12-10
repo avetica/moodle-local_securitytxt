@@ -20,27 +20,34 @@
  * @package     local_securitytxt
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \local_securitytxt\admin_setting_expires
+ * @covers \local_securitytxt\admin_setting_contact
  */
 
 namespace local_securitytxt;
+
+use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->libdir . '/adminlib.php');
 
+// phpcs:disable moodle.Commenting.ValidTags.Invalid -- PHPMD suppression tag, Moodle has no other way to express it.
+#[CoversClass(admin_setting_expires::class)]
+#[CoversClass(admin_setting_contact::class)]
 /**
  * Tests for the required Contact and Expires fields, covering test scenarios 3.1 to 3.3 and 5.4.
  *
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @covers \local_securitytxt\admin_setting_expires
  * @covers \local_securitytxt\admin_setting_contact
- *
- * Coverage targets stay doc-comment annotations rather than #[CoversClass] attributes: attributes
- * need PHPUnit 10+, while this plugin's supported floor (Moodle 4.5 LTS) still ships PHPUnit 9.
  */
 final class settings_validation_test extends \advanced_testcase {
+    // phpcs:enable moodle.Commenting.ValidTags.Invalid
+
     /**
      * Build the Contact setting under test.
      *
@@ -116,7 +123,7 @@ final class settings_validation_test extends \advanced_testcase {
     public function test_scenario_3_3_past_expires_is_refused(): void {
         $this->resetAfterTest();
 
-        $result = $this->expires_setting()->write_setting(date('Y-m-d', strtotime('-1 day')));
+        $result = $this->expires_setting()->write_setting(gmdate('Y-m-d', strtotime('-1 day')));
 
         $this->assertIsString($result);
         $this->assertNotSame('', $result);
@@ -158,7 +165,7 @@ final class settings_validation_test extends \advanced_testcase {
     public function test_scenario_1_1_valid_expires_is_stored(): void {
         $this->resetAfterTest();
 
-        $future = date('Y-m-d', strtotime('+1 year'));
+        $future = gmdate('Y-m-d', strtotime('+1 year'));
         $result = $this->expires_setting()->write_setting($future);
 
         $this->assertSame('', $result);
@@ -171,11 +178,11 @@ final class settings_validation_test extends \advanced_testcase {
     public function test_scenario_5_4_new_date_resets_notification_flags(): void {
         $this->resetAfterTest();
 
-        set_config('expires', date('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
+        set_config('expires', gmdate('Y-m-d', strtotime('+10 days')), 'local_securitytxt');
         set_config('notified_expiring', 1, 'local_securitytxt');
         set_config('notified_expired', 1, 'local_securitytxt');
 
-        $this->expires_setting()->write_setting(date('Y-m-d', strtotime('+1 year')));
+        $this->expires_setting()->write_setting(gmdate('Y-m-d', strtotime('+1 year')));
 
         $this->assertSame('0', get_config('local_securitytxt', 'notified_expiring'));
         $this->assertSame('0', get_config('local_securitytxt', 'notified_expired'));
@@ -188,7 +195,7 @@ final class settings_validation_test extends \advanced_testcase {
     public function test_scenario_5_4_unchanged_date_keeps_notification_flags(): void {
         $this->resetAfterTest();
 
-        $date = date('Y-m-d', strtotime('+10 days'));
+        $date = gmdate('Y-m-d', strtotime('+10 days'));
         set_config('expires', $date, 'local_securitytxt');
         set_config('notified_expiring', 1, 'local_securitytxt');
 
@@ -204,6 +211,7 @@ final class settings_validation_test extends \advanced_testcase {
      * @return \admin_setting The registered setting.
      */
     private function registered_setting(string $name): \admin_setting {
+        $this->setAdminUser();
         // The second argument builds the full tree; without it settings.php's fulltree block is skipped.
         $page = \admin_get_root(true, true)->locate('local_securitytxt');
 

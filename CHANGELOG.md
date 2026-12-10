@@ -2,6 +2,37 @@
 
 All notable changes to `local_securitytxt` are documented here.
 
+## 1.2.0 - 2026-12-10
+
+The plugin code is functionally unchanged from 1.1.3. Tested on Moodle 4.5 LTS, 5.1, 5.2, 5.3
+and Moodle Workplace 4.5, 5.1 and 5.3.
+
+### Added
+
+- A marketplace icon for the plugin listing. It is not part of the plugin itself and is excluded
+  from the release zip.
+
+### Changed
+
+- The supported Moodle range now runs through 5.3 (`$plugin->supported = [405, 503]`).
+- The plugin now lives in the repository root instead of `local/securitytxt/`. If you install from
+  git, clone the repository straight into `local/securitytxt` of your Moodle directory.
+- Project documents (specs, plans, agent instructions) are no longer in the repository; it now
+  contains only the plugin, README, LICENSE and CHANGELOG.
+- A `.gitattributes` file keeps CI configuration, git metadata and the marketplace icon out of the
+  release zip.
+- The tests declare their coverage and data providers as PHPUnit attributes next to the existing
+  doc-comment tags, so they run without deprecations on PHPUnit 11 (Moodle 5.x) and still work on
+  PHPUnit 9.6 (Moodle 4.5).
+
+### Fixed
+
+- Tests only: the expiry-date tests built their dates in the local timezone while the plugin
+  computes in UTC, so some of them failed between 16:00 and 24:00 UTC (Moodle PHPUnit runs in
+  Australia/Perth). They now use `gmdate`.
+- Tests only: the settings tests now log in as administrator, because Moodle Workplace filters the
+  admin settings per tenant and the settings page was empty without a user.
+
 ## 1.1.3 - 2026-09-30
 
 Documentation only; the plugin code is unchanged from 1.1.2.

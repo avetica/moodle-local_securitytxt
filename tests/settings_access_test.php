@@ -24,11 +24,15 @@
 
 namespace local_securitytxt;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+
+#[CoversNothing]
 /**
  * Tests test scenario 6.1: the settings page is gated on local/securitytxt:manage.
  *
  * @copyright   2026 Avetica
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
  * This checks the capability wiring in db/access.php and settings.php rather than a single class.
  *
  * @coversNothing
